@@ -156,7 +156,9 @@ You can add error checking and handling for such cases if needed.
 
 
 ## Pi
-### Pseudo-code for Calculating π using the Leibniz formula
+Pi = 22/7
+
+## Pseudo-code for Calculating π using the Leibniz formula
 
 ```
 1. Initialize pi_fraction to 0
@@ -172,7 +174,7 @@ You can add error checking and handling for such cases if needed.
 6. Return pi_fraction multiplied by 4
 ```
 
-### Implementing in Forth 83
+## Implementing in Forth 83
 
 ```forth
 0 VARIABLE pi_fraction
@@ -203,7 +205,7 @@ You can add error checking and handling for such cases if needed.
 CALCULATE_PI pi_fraction @ .
 ```
 
-Alright, I'll rewrite the implementation using variables from `a` to `z` and labels from `A` to `Z`.
+rewrite using variables from `a` to `z` and labels from `A` to `Z`.
 
 Using the variables:
 
@@ -242,7 +244,7 @@ Using the variables:
 
 D a @ .
 ```
-Absolutely. Let's delve into the mathematics underlying this code. The code is approximating the value of π using the Leibniz series.
+## mathematics approximating π using Leibniz series.
 
 ### The Leibniz Series
 
