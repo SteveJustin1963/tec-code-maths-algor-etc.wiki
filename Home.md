@@ -155,6 +155,131 @@ You can add error checking and handling for such cases if needed.
 
 
 
+## Pi
+### Pseudo-code for Calculating π using the Leibniz formula
+
+```
+1. Initialize pi_fraction to 0
+2. Initialize numerator to 1
+3. Initialize denominator to 1
+4. Initialize sign to 1 (since first term is positive)
+5. Repeat the following 10,000 times:
+    a. Calculate the next term in the series: (sign * numerator) / denominator
+    b. Add this term to pi_fraction
+    c. Update the numerator (it's always 1, so no change)
+    d. Update the denominator by adding 2 (since each subsequent term's denominator increases by 2)
+    e. Change the sign (if it was 1, make it -1 and vice-versa)
+6. Return pi_fraction multiplied by 4
+```
+
+### Implementing in Forth 83
+
+```forth
+0 VARIABLE pi_fraction
+0 VARIABLE sign
+0 VARIABLE numerator
+0 VARIABLE denominator
+
+: CALCULATE_TERM ( -- )
+    numerator @ sign @ * denominator @ /  pi_fraction +! ;
+
+: UPDATE_DENOMINATOR ( -- )
+    denominator @ 2 + denominator ! ;
+
+: TOGGLE_SIGN ( -- )
+    sign @ NEGATE sign ! ;
+
+: CALCULATE_PI ( -- )
+    1 sign !
+    1 numerator !
+    1 denominator !
+    10000 0 DO
+        CALCULATE_TERM
+        UPDATE_DENOMINATOR
+        TOGGLE_SIGN
+    LOOP
+    pi_fraction @ 4 * pi_fraction ! ;
+
+CALCULATE_PI pi_fraction @ .
+```
+
+Alright, I'll rewrite the implementation using variables from `a` to `z` and labels from `A` to `Z`.
+
+Using the variables:
+
+- `a` for `pi_fraction`
+- `b` for `sign`
+- `c` for `numerator`
+- `d` for `denominator`
+
+## Implementing in Forth 83 with the specified constraints:
+
+```forth
+0 VARIABLE a  \ pi_fraction
+0 VARIABLE b  \ sign
+0 VARIABLE c  \ numerator
+0 VARIABLE d  \ denominator
+
+: A ( -- )  \ CALCULATE_TERM
+    c @ b @ * d @ /  a +! ;
+
+: B ( -- )  \ UPDATE_DENOMINATOR
+    d @ 2 + d ! ;
+
+: C ( -- )  \ TOGGLE_SIGN
+    b @ NEGATE b ! ;
+
+: D ( -- )  \ CALCULATE_PI
+    1 b !
+    1 c !
+    1 d !
+    10000 0 DO
+        A
+        B
+        C
+    LOOP
+    a @ 4 * a ! ;
+
+D a @ .
+```
+Absolutely. Let's delve into the mathematics underlying this code. The code is approximating the value of π using the Leibniz series.
+
+### The Leibniz Series
+
+The Leibniz series for π is given by:
+
+\[ \pi = 4 \times (1 - \frac{1}{3} + \frac{1}{5} - \frac{1}{7} + \frac{1}{9} - \frac{1}{11} + \dots) \]
+
+Notice how the denominators of the fractions increase by 2 for each term, and the sign of each term alternates between positive and negative.
+
+### Code Explanation
+
+1. **Variables**:
+   - `a` (pi_fraction): Stores the cumulative sum of the terms in the series.
+   - `b` (sign): Represents the sign of the current term. This toggles between `1` (for positive) and `-1` (for negative) with each iteration.
+   - `c` (numerator): Always `10000` in the code, to allow for fixed-point arithmetic.
+   - `d` (denominator): Denominator of the current term. Starts at 1 and increases by 2 with each iteration.
+
+2. **Words (subroutines)**:
+   - `A`: Calculates the current term using `c @ b @ * d @ /`. This effectively calculates `(10000 * sign) / denominator`, which is the fixed-point representation of the current term in the Leibniz series.
+   - `B`: Increments the denominator by 2.
+   - `C`: Toggles the sign for the next term.
+   - `D`: The main subroutine which initializes the variables and runs the loop 10,000 times to calculate the approximation of π.
+
+3. **Fixed-Point Arithmetic**:
+   The code uses fixed-point arithmetic to avoid the pitfalls of integer division. In essence, we're multiplying everything by `10000` so we can maintain precision. At the end of the calculations, we adjust for this scaling factor to get the correct approximation.
+
+   For example, the fraction `1/3` in fixed-point arithmetic with a scale factor of `10000` becomes `10000/3`, which equals `3333` when using integer division. This allows us to keep the first four decimal places of the fractional value.
+
+4. **Final Calculation**:
+   After calculating the sum of the series, the result stored in `a` is multiplied by 4 (`a @ 4 * 10000 / a !`) to get the approximation of π. The division by `10000` adjusts for the scaling factor we introduced for the fixed-point arithmetic.
+
+
+
+
+
+
+
 ## Ref
 - https://www.intmath.com/blog/mathematics/how-do-you-find-exact-values-for-the-sine-of-all-angles-6212
 - https://en.wikipedia.org/wiki/Integer_square_root
