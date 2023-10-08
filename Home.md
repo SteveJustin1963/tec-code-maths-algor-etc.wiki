@@ -1,7 +1,74 @@
 # tec-Functions
 
+## CONVERT-FP32-TO-INTS ( FP32 -- INT1 INT2 )
+```
+: CONVERT-FP32-TO-INTS ( FP32 -- INT1 INT2 )
+  \ Define constants
+  127 CONSTANT BIAS
+  0x007FFFFF CONSTANT MANTISSA_MASK 
+  0x80000000 CONSTANT SIGN_MASK     
 
-work in progress c, forth then into MINT
+  \ Preserve FP32
+  DUP
+
+  \ Extract exponent
+  23 RSHIFT 255 AND BIAS - SWAP     \ Extract, unbias, and push exponent to below
+
+  \ Extract and normalize mantissa
+  MANTISSA_MASK AND                 \ Extract mantissa bits
+  1 23 LSHIFT OR                    \ Add implicit leading 1
+
+  \ Split mantissa into two 16-bit parts
+  16 RSHIFT SWAP 65535 AND SWAP     \ Get the upper 16 bits of the mantissa and the lower 16 bits
+
+  \ Handle sign (if negative, negate the two integers)
+  SIGN_MASK AND 0= IF
+    DROP
+  ELSE
+    NEGATE SWAP NEGATE SWAP
+  THEN ;
+
+\ Test usage:
+12.123456 CONVERT-FP32-TO-INTS .
+34.323456 CONVERT-FP32-TO-INTS .
+```
+## CONVERT-INTS-TO-FP32 ( INT1 INT2 -- FP32 ) 
+
+```
+: CONVERT-INTS-TO-FP32 ( INT1 INT2 -- FP32 )
+  \ Define constants
+  127 CONSTANT BIAS
+
+  \ Check if the numbers are negative, and if so, normalize them and set a flag
+  2DUP 0< IF
+    1 
+    NEGATE SWAP NEGATE SWAP
+  ELSE
+    0 
+  THEN ROT
+
+  \ Combine the two 16-bit integers to form the 24-bit mantissa
+  OVER 16 LSHIFT OR
+
+  \ Reintroduce the implicit bit. In this operation, we will assume
+  \ that the original mantissa had the implicit bit set.
+  \ Shift right to set the implicit bit (at position 23)
+  1 23 LSHIFT OR
+
+  \ Create FP32 without the exponent (yet)
+  SWAP
+
+  \ Add bias to the exponent and place it
+  BIAS 23 LSHIFT + 
+
+  \ If the original number was negative, set the sign bit
+  IF 0x80000000 OR THEN ;
+
+\ Test usage:
+(assuming previous CONVERT-FP32-TO-INTS has been defined)
+12.123456 CONVERT-FP32-TO-INTS CONVERT-INTS-TO-FP32 . (should output something close to 12.123456)
+34.323456 CONVERT-FP32-TO-INTS CONVERT-INTS-TO-FP32 . (should output something close to 34.323456)
+```
 
 
 ## float to fraction
