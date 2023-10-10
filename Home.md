@@ -344,7 +344,7 @@ Notice how the denominators of the fractions increase by 2 for each term, and th
    After calculating the sum of the series, the result stored in `a` is multiplied by 4 (`a @ 4 * 10000 / a !`) to get the approximation of π. The division by `10000` adjusts for the scaling factor we introduced for the fixed-point arithmetic.
 
 
-
+## carry and overflow
 
 
 
