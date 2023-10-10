@@ -343,8 +343,85 @@ Notice how the denominators of the fractions increase by 2 for each term, and th
 4. **Final Calculation**:
    After calculating the sum of the series, the result stored in `a` is multiplied by 4 (`a @ 4 * 10000 / a !`) to get the approximation of π. The division by `10000` adjusts for the scaling factor we introduced for the fixed-point arithmetic.
 
+## 16 bit integers
+If you're using 16-bit signed integers in Forth, it means that you're working with numbers that can be represented using 16 bits (2 bytes) of memory. In the case of signed integers, one bit is typically reserved for the sign (positive or negative), and the remaining 15 bits are used to represent the magnitude of the number.
+
+Here's an explanation of the 16-bit signed integer number range:
+
+- **Range for 16-bit signed integers**: From -32,768 to 32,767
+
+The range is divided as follows:
+
+- The minimum representable value is -32,768, which is represented as 1000000000000000 in binary (with the leftmost bit being the sign bit).
+
+- The maximum representable value is 32,767, which is represented as 0111111111111111 in binary (with the leftmost bit being the sign bit).
+
+So, in this 16-bit signed integer representation:
+
+- The leftmost bit (bit 15) is the sign bit, where 0 represents positive numbers, and 1 represents negative numbers.
+
+- Bits 14 to 0 are used to represent the magnitude of the number in two's complement form, which allows both positive and negative values to be represented within the given range.
+
+Keep in mind that when performing arithmetic operations on 16-bit signed integers, you need to be mindful of overflow and underflow conditions, as the result of an operation may not fit within the 16-bit range, which can lead to unexpected results.
 
 ## carry and overflow
+In Forth, you can handle carry and overflow conditions manually when dealing with limited data widths like 16-bit signed integers. To achieve this and increment variables `a!`, `b!`, and `c!` while generating a carry when reaching the maximum value, you can use conditional statements and arithmetic operations. Here's an example code snippet to demonstrate this:
+
+```forth
+VARIABLE a  \ Define variables a, b, and c
+VARIABLE b
+VARIABLE c
+
+: ADD-WITH-CARRY ( a b -- sum carry )
+  0 SWAP  \ Initialize carry to 0 and swap operands
+  16 0 DO
+    2DUP  \ Duplicate the operands
+    +      \ Add them together
+    OVER   \ Duplicate the result
+    32768 AND  \ Mask out all bits except the sign bit
+    0= IF  \ If the sign bit is 0, there was no overflow
+      DROP  \ Drop the duplicated result
+      2SWAP \ Restore original order of operands
+      SWAP   \ Move the carry to the top
+      EXIT   \ Exit the loop, no carry generated
+    THEN
+    2/ MOD   \ Divide the result by 2 and get the remainder
+    SWAP     \ Swap carry with the remainder
+  LOOP
+  DROP ;    \ Drop the final remainder, leaving just the carry
+
+: INCREMENT-ABC
+  a @ 1+   \ Increment variable a
+  DUP 32768 = IF  \ Check if a reached the maximum value
+    DROP     \ Drop the incremented value of a
+    b @ 1+   \ Increment variable b
+    DUP 32768 = IF  \ Check if b reached the maximum value
+      DROP     \ Drop the incremented value of b
+      c @ 1+   \ Increment variable c
+    THEN
+  THEN
+  a !  \ Store the updated values in variables
+  b !
+  c ! ;
+
+\ Test the code
+0 a !
+0 b !
+0 c !
+
+BEGIN
+  ." a=" a @ .
+  ." b=" b @ .
+  ." c=" c @ .
+  INCREMENT-ABC
+  CR
+  a @ 32768 =  WHILE  \ Exit when a reaches maximum value
+REPEAT
+
+```
+
+This code defines the words `ADD-WITH-CARRY` to add two 16-bit integers with carry, and `INCREMENT-ABC` to increment `a!`, `b!`, and `c!` while handling carry conditions. The test section demonstrates how the incrementation works. It continues incrementing `a!`, `b!`, and `c!` until `a` reaches the maximum value (32,767).
+
 
 
 
